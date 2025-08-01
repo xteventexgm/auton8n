@@ -1,0 +1,1066 @@
+{
+  "name": "Sensor",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "f3ee08b6-7cc5-4f79-b372-21ae89757d3b",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        -288
+      ],
+      "id": "65dd8672-eda6-4ee3-ac91-a5a6200b3119",
+      "name": "Webhook",
+      "webhookId": "f3ee08b6-7cc5-4f79-b372-21ae89757d3b"
+    },
+    {
+      "parameters": {
+        "chatId": "-1002840512324",
+        "text": "={{ $json.message }}",
+        "replyMarkup": "=none",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        144
+      ],
+      "id": "519d29dc-ffdb-44fb-b7d9-3399b8985b4f",
+      "name": "Ambiente",
+      "webhookId": "e2f832c2-94d3-4de9-be1d-1a40ffc30ad3",
+      "credentials": {
+        "telegramApi": {
+          "id": "ItxDORjGaF3iWp96",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "-1002840512324",
+        "text": "={{ $json.message }}",
+        "replyMarkup": "=none",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        720
+      ],
+      "id": "6545d6d7-0b50-472c-8b78-895c3ccd6d10",
+      "name": "Puerta",
+      "webhookId": "e2f832c2-94d3-4de9-be1d-1a40ffc30ad3",
+      "credentials": {
+        "telegramApi": {
+          "id": "ItxDORjGaF3iWp96",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst outputData = items.map((item) => {\n  const sensor = item.json.body.sensor;\n  const presence = item.json.body.presencia;\n  const zone = item.json.body.zona;\n  const date = new Date(item.json.body.fecha).toLocaleString();\n\n  return {\n    Sensor: sensor,\n    Presencia: presence ? \"Movimiento Detectado\" : \"Sin Movimiento\",\n    Zona: zone,\n    Fecha: date\n  };\n});\n\nreturn [{ outputData }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        -432
+      ],
+      "id": "9447701c-5ee4-4fc8-8538-3f4e871bfd20",
+      "name": "PirExcel",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst messages = items.map((item) => {\n  const sensor = item.json.body.sensor;\n  const presence = item.json.body.presencia;\n  const zone = item.json.body.zona;\n  const date = new Date(item.json.body.fecha).toLocaleString();\n\n  let message = \"\";\n\n  if (presence) {\n    message = `\n    🚨 **Movimiento Detectado** 🚨\n    \n    **Sensor**: ${sensor}\n    **Zona**: ${zone}\n    **Fecha y Hora**: ${date}\n    \n    ¡Verifica la situación inmediatamente!\n    `;\n  } else {\n    message = `\n    💤 **Sin Movimiento** 💤\n    \n    **Sensor**: ${sensor}\n    **Zona**: ${zone}\n    **Fecha y Hora**: ${date}\n    \n    Todo está tranquilo. \n    `;\n  }\n\n  return { message };\n});\n\nreturn messages;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        -240
+      ],
+      "id": "93a26e95-f1b2-40bd-a4ca-ee90789a7445",
+      "name": "PIRTelegram",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1tAp4Smlha_OnWecKgwC_3dU1Z4TPMwqu-ReWxXNDw0k",
+          "mode": "list",
+          "cachedResultName": "Registros Sensores",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tAp4Smlha_OnWecKgwC_3dU1Z4TPMwqu-ReWxXNDw0k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Movimiento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tAp4Smlha_OnWecKgwC_3dU1Z4TPMwqu-ReWxXNDw0k/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sensor": "={{ $json.outputData[0].Sensor }}",
+            "Zona": "={{ $json.outputData[0].Zona }}",
+            "Presencia": "={{ $json.outputData[0].Presencia }}",
+            "Fecha": "={{ $json.outputData[0].Fecha }}"
+          },
+          "matchingColumns": [
+            "outputData"
+          ],
+          "schema": [
+            {
+              "id": "Sensor",
+              "displayName": "Sensor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Presencia",
+              "displayName": "Presencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Zona",
+              "displayName": "Zona",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -48,
+        -432
+      ],
+      "id": "ec9e731f-2676-4f94-8e78-46f30ec8f569",
+      "name": "Excel Movimiento",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "N0tv5xhAXGsFlaxO",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "-1002840512324",
+        "text": "={{ $json.message }}",
+        "replyMarkup": "=none",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        -240
+      ],
+      "id": "5bbf19ce-8ef2-4ce0-b6d1-d20150a50e58",
+      "name": "Movimiento",
+      "webhookId": "e2f832c2-94d3-4de9-be1d-1a40ffc30ad3",
+      "credentials": {
+        "telegramApi": {
+          "id": "ItxDORjGaF3iWp96",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtener el primer elemento del array de entrada\nconst inputData = $input.first().json.body; // Usar $json para acceder al JSON de entrada\n\nif (inputData.Tipo === \"Ambiente\") {\n   const message = `\n    🌡️ **Datos de Ambiente** 🌡️\n    \n    **Temperatura**: ${inputData.temperatura} °C\n    **Humedad**: ${inputData.humedad}%\n    **Zona**: ${inputData.zona}\n    **Ventilador**: ${inputData.Ventilador}\n    **Fecha y Hora**: ${inputData.fecha}\n    \n    ¡Mantente cómodo y seguro!\n    `;\n    return [{ json: { message } }];\n}\nreturn [{ json: { message: \"No es un mensaje de ambiente.\" } }]; // Retornar un mensaje si no es tipo \"Ambiente\"\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        144
+      ],
+      "id": "0b9975bb-75a2-49ec-9da4-ad775260df48",
+      "name": "SensorDHT",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtener el primer elemento del array de entrada\nconst inputData = $input.first().json.body; // Usar $json para acceder al JSON de entrada\n\nlet outputData = {};\n\nif (inputData.Tipo === \"Ambiente\") {\n   outputData = {\n      Tipo: \"Ambiente\",\n      Temperatura: inputData.temperatura + \"°C\",\n      Humedad: inputData.humedad+ \"%\",\n      Ventilador: inputData.Ventilador,\n      Zona: inputData.zona,\n      Fecha: inputData.fecha\n   };\n} else {\n   outputData = {\n      Tipo: \"Otro\",\n      Mensaje: \"No es un mensaje de ambiente.\"\n   };\n}\n\nreturn [{ outputData }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        336
+      ],
+      "id": "d2670491-9310-48fc-81ff-ac2c562c4f65",
+      "name": "SensorDHTExcel",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1tAp4Smlha_OnWecKgwC_3dU1Z4TPMwqu-ReWxXNDw0k",
+          "mode": "list",
+          "cachedResultName": "Registros Sensores",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tAp4Smlha_OnWecKgwC_3dU1Z4TPMwqu-ReWxXNDw0k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 572529720,
+          "mode": "list",
+          "cachedResultName": "Temperaturas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tAp4Smlha_OnWecKgwC_3dU1Z4TPMwqu-ReWxXNDw0k/edit#gid=572529720"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Tipo": "={{ $json.outputData.Tipo }}",
+            "Temperatura": "={{ $json.outputData.Temperatura }}",
+            "Humedad": "={{ $json.outputData.Humedad }}",
+            "Zona": "={{ $json.outputData.Zona }}",
+            "Fecha": "={{ $json.outputData.Fecha }}",
+            "Ventilador": "={{ $json.outputData.Ventilador }}"
+          },
+          "matchingColumns": [
+            "outputData"
+          ],
+          "schema": [
+            {
+              "id": "Tipo",
+              "displayName": "Tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Temperatura",
+              "displayName": "Temperatura",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Humedad",
+              "displayName": "Humedad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Zona",
+              "displayName": "Zona",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ventilador",
+              "displayName": "Ventilador",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        176,
+        336
+      ],
+      "id": "c18667b4-cdb0-44da-88f0-dced1b0904b2",
+      "name": "AmbienteExcel",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "N0tv5xhAXGsFlaxO",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1tAp4Smlha_OnWecKgwC_3dU1Z4TPMwqu-ReWxXNDw0k",
+          "mode": "list",
+          "cachedResultName": "Registros Sensores",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tAp4Smlha_OnWecKgwC_3dU1Z4TPMwqu-ReWxXNDw0k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2107899482,
+          "mode": "list",
+          "cachedResultName": "Alertas de puerta",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tAp4Smlha_OnWecKgwC_3dU1Z4TPMwqu-ReWxXNDw0k/edit#gid=2107899482"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Tipo": "={{ $json.outputData.Tipo }}",
+            "Estado": "={{ $json.outputData.Estado }}",
+            "Zona": "={{ $json.outputData.Zona }}",
+            "Fecha": "={{ $json.outputData.Fecha }}"
+          },
+          "matchingColumns": [
+            "outputData"
+          ],
+          "schema": [
+            {
+              "id": "Tipo",
+              "displayName": "Tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Zona",
+              "displayName": "Zona",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        176,
+        528
+      ],
+      "id": "cbffa3ac-63cb-49a6-9934-fe2528c05aec",
+      "name": "PuertaExcel1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "N0tv5xhAXGsFlaxO",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtener el primer elemento del array de entrada\nconst inputData = $input.first().json.body; // Usar $json para acceder al JSON de entrada\n\nlet outputData = {};\n\nif (inputData.Tipo === \"Puerta\") {\n   outputData = {\n      Tipo: \"Puerta\",\n      Estado: inputData.estado === 'abierta' ? 'Abierta' : 'Cerrada',\n      Zona: inputData.zona,\n      Fecha: inputData.fecha\n   };\n} else {\n   outputData = {\n      Tipo: \"Otro\",\n      Mensaje: \"No es un mensaje de puerta.\"\n   };\n}\n\nreturn [{ outputData }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        528
+      ],
+      "id": "296e3ed6-35f2-499c-af6c-d87519103c1c",
+      "name": "PuertaExcelCode",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtener el primer elemento del array de entrada\nconst inputData = $input.first().json.body; // Usar $json para acceder al JSON de entrada\n\nif (inputData.Tipo === \"Puerta\") {\n   const message = `\n    🚪 **Alerta de Puerta** 🚪\n    \n    **Estado**: ${inputData.estado === 'abierta' ? '🔓 Abierta' : '🔒 Cerrada'}\n    **Zona**: ${inputData.zona}\n    **Fecha y Hora**: ${inputData.fecha}\n    \n    ¡Por favor, verifica la seguridad!\n    `;\n    return [{ json: { message } }];\n}\nreturn [{ json: { message: \"No es un mensaje de puerta.\" } }]; // Retornar un mensaje si no es tipo \"Puerta\"\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        720
+      ],
+      "id": "4fe42179-955d-49dc-9040-1729f420d37f",
+      "name": "PuertaTelegram",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1tAp4Smlha_OnWecKgwC_3dU1Z4TPMwqu-ReWxXNDw0k",
+          "mode": "list",
+          "cachedResultName": "Registros Sensores",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tAp4Smlha_OnWecKgwC_3dU1Z4TPMwqu-ReWxXNDw0k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 537299646,
+          "mode": "list",
+          "cachedResultName": "Alertas Panico",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tAp4Smlha_OnWecKgwC_3dU1Z4TPMwqu-ReWxXNDw0k/edit#gid=537299646"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Tipo": "={{ $json.outputData.Tipo }}",
+            "Alerta": "={{ $json.outputData.Alerta }}",
+            "Zona": "={{ $json.outputData.Zona }}",
+            "Fecha": "={{ $json.outputData.Fecha }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Tipo",
+              "displayName": "Tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Alerta",
+              "displayName": "Alerta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Zona",
+              "displayName": "Zona",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        176,
+        912
+      ],
+      "id": "c6efab28-bc99-44b9-9b69-db86e791258c",
+      "name": "PanicoExcel",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "N0tv5xhAXGsFlaxO",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtener el primer elemento del array de entrada\nconst inputData = $input.first().json.body; // Usar $json para acceder al JSON de entrada\n\nlet outputData = {};\n\nif (inputData.Tipo === \"Alerta\" && inputData.alerta === \"Pánico\") {\n   outputData = {\n      Tipo: \"Alerta\",\n      Alerta: \"Pánico\",\n      Zona: inputData.zona,\n      Fecha: inputData.fecha\n   };\n} else {\n   outputData = {\n      Tipo: \"Otro\",\n      Mensaje: \"No es un mensaje de pánico.\"\n   };\n}\n\nreturn [{ outputData }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        912
+      ],
+      "id": "1fcc95a1-5846-4e1c-ac46-8a9ed60c4140",
+      "name": "PanicoExcelSend",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtener el primer elemento del array de entrada\nconst inputData = $input.first().json.body; // Usar $json para acceder al JSON de entrada\n\nif (inputData.Tipo === \"Alerta\" && inputData.alerta === \"Pánico\") {\n    const emailData = {\n        to: \"destinatario@example.com\",\n        subject: \"¡ALERTA DE PÁNICO!\",\n        html: `\n        <h1>⚠️ ¡ALERTA DE PÁNICO! ⚠️</h1>\n        <p><strong>Zona:</strong> ${inputData.zona}</p>\n        <p><strong>Fecha y Hora:</strong> ${inputData.fecha}</p>\n        <p><strong>¡Actúa de inmediato!</strong> Comunica esta alerta a los responsables.</p>\n        `\n    };\n\n    return [{ json: emailData }];\n}\n\nreturn [{ json: { message: \"No es un mensaje de pánico.\" } }]; // Retornar un mensaje si no es tipo \"Pánico\"\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        1104
+      ],
+      "id": "062543c5-b868-4877-9502-31925c688227",
+      "name": "PanicoExcelGmail",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "sendTo": "xteventex777@gmail.com\nstevencallefalconi@gmail.com",
+        "subject": "¡ALERTA DE PANICO!",
+        "message": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        176,
+        1104
+      ],
+      "id": "ff267b2e-ca25-4232-ac11-16bdd9e7596b",
+      "name": "SendEmailPanic",
+      "webhookId": "ac730878-c893-4442-a0d7-996705a55950",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9G7PcN5pFzyDf0la",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtener el primer elemento del array de entrada\nconst inputData = $input.first().json.body; // Usar $json para acceder al JSON de entrada\n\nif (inputData.Tipo === \"Alerta\" && inputData.alerta === \"Pánico\") {\n    const message = `\n    ⚠️ **¡ALERTA DE PÁNICO!** ⚠️\n    \n    **Zona**: ${inputData.zona}\n    **Fecha y Hora**: ${inputData.fecha}\n    \n    **¡Actúa de inmediato!** Comunica esta alerta a los responsables.\n    `;\n    return [{ json: { message } }];\n}\nreturn [{ json: { message: \"No es un mensaje de pánico.\" } }]; // Retornar un mensaje si no es tipo \"Pánico\"\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        1296
+      ],
+      "id": "c93f970f-e80a-4b14-845f-e2eee8714e97",
+      "name": "PanicoCodeTelegram",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "chatId": "-1002840512324",
+        "text": "={{ $json.message }}",
+        "replyMarkup": "=none",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        1296
+      ],
+      "id": "46bc09af-4b23-4e7b-a732-a34a3119e3dc",
+      "name": "PanicoSendTelegram",
+      "webhookId": "e2f832c2-94d3-4de9-be1d-1a40ffc30ad3",
+      "credentials": {
+        "telegramApi": {
+          "id": "ItxDORjGaF3iWp96",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.Tipo }}",
+                    "rightValue": "Ambiente",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "002ab871-76b0-479e-998f-fad4dde669b1"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8f458398-1cfa-4399-9ffd-a4f26569181d",
+                    "leftValue": "={{ $json.body.Tipo }}",
+                    "rightValue": "Puerta",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a0ceba31-2cbd-4ef2-b982-6298abc93dd6",
+                    "leftValue": "={{ $json.body.Tipo }}",
+                    "rightValue": "Alerta",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -272,
+        608
+      ],
+      "id": "642a37a2-9915-41a5-bf24-30a510e9b20d",
+      "name": "SwitchXTipo"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.origen }}",
+                    "rightValue": "TTGO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "5a4883d9-f820-4312-8ee3-d08648c34645"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "175659e1-86c9-49db-b1a5-486dd5ab8210",
+                    "leftValue": "={{ $json.body.origen }}",
+                    "rightValue": "ESP32_adicional",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -496,
+        -288
+      ],
+      "id": "c369505a-b2b6-4077-95c4-4af922a722db",
+      "name": "SwitchXOrigen"
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html>\n<head>\n  <title>Dashboard</title>\n  <style>\n    /* Estilos generales */\n    body {\n      font-family: Arial, sans-serif;\n      margin: 0;\n      padding: 0;\n      background-color: #f1f1f1;\n    }\n    .container {\n      display: grid;\n      grid-template-columns: repeat(3, 1fr);\n      grid-gap: 20px;\n      padding: 20px;\n    }\n    .card {\n      background-color: white;\n      padding: 20px;\n      border-radius: 5px;\n      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);\n    }\n    .card h2 {\n      margin-top: 0;\n    }\n\n    /* Estilos para los gráficos y medidores */\n    .gauge-container {\n      display: flex;\n      justify-content: center;\n      align-items: center;\n      height: 200px;\n    }\n    .chart-container {\n      height: 300px;\n    }\n  </style>\n  <!-- Incluir la biblioteca de gráficos -->\n  <script src=\"https://cdn.jsdelivr.net/npm/chart.js\"></script>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"card\">\n      <h2>Temperatura</h2>\n      <div class=\"gauge-container\">\n        <canvas id=\"temperatureGauge\"></canvas>\n      </div>\n    </div>\n    <div class=\"card\">\n      <h2>Humedad</h2>\n      <div class=\"gauge-container\">\n        <canvas id=\"humidityGauge\"></canvas>\n      </div>\n    </div>\n    <div class=\"card\">\n      <h2>Movimiento</h2>\n      <div class=\"chart-container\">\n        <canvas id=\"motionChart\"></canvas>\n      </div>\n    </div>\n    <div class=\"card\">\n      <h2>Puerta</h2>\n      <div class=\"chart-container\">\n        <canvas id=\"doorChart\"></canvas>\n      </div>\n    </div>\n    <div class=\"card\">\n      <h2>Alertas</h2>\n      <div class=\"chart-container\">\n        <canvas id=\"alertChart\"></canvas>\n      </div>\n    </div>\n  </div>\n\n  <script>\n    // Datos de ejemplo\n    const temperatureData = 25.5;\n    const humidityData = 60;\n    const motionData = [10, 15, 8, 12, 18, 14, 20];\n    const doorData = [2, 1, 0, 1, 2, 1, 0];\n    const alertData = [1, 0, 0, 0, 1, 0, 1];\n\n    // Configuración del medidor de temperatura\n    const temperatureGauge = new Chart(document.getElementById('temperatureGauge'), {\n      type: 'gauge',\n      data: {\n        datasets: [{\n          value: temperatureData,\n          minValue: 0,\n          maxValue: 50,\n          sectors: [\n            { value: 10, color: 'green' },\n            { value: 25, color: 'yellow' },\n            { value: 50, color: 'red' }\n          ]\n        }]\n      },\n      options: {\n        responsive: true,\n        maintainAspectRatio: false,\n        plugins: {\n          title: {\n            display: true,\n            text: 'Temperatura (°C)'\n          }\n        }\n      }\n    });\n\n    // Configuración del medidor de humedad\n    const humidityGauge = new Chart(document.getElementById('humidityGauge'), {\n      type: 'gauge',\n      data: {\n        datasets: [{\n          value: humidityData,\n          minValue: 0,\n          maxValue: 100,\n          sectors: [\n            { value: 40, color: 'green' },\n            { value: 70, color: 'yellow' },\n            { value: 100, color: 'red' }\n          ]\n        }]\n      },\n      options: {\n        responsive: true,\n        maintainAspectRatio: false,\n        plugins: {\n          title: {\n            display: true,\n            text: 'Humedad (%)'\n          }\n        }\n      }\n    });\n\n    // Configuración del gráfico de movimiento\n    const motionChart = new Chart(document.getElementById('motionChart'), {\n      type: 'line',\n      data: {\n        labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],\n        datasets: [{\n          label: 'Movimiento',\n          data: motionData,\n          borderColor: 'blue',\n          fill: false\n        }]\n      },\n      options: {\n        responsive: true,\n        maintainAspectRatio: false,\n        plugins: {\n          title: {\n            display: true,\n            text: 'Detección de Movimiento'\n          }\n        }\n      }\n    });\n\n    // Configuración del gráfico de puerta\n    const doorChart = new Chart(document.getElementById('doorChart'), {\n      type: 'bar',\n      data: {\n        labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],\n        datasets: [{\n          label: 'Puerta',\n          data: doorData,\n          backgroundColor: 'green'\n        }]\n      },\n      options: {\n        responsive: true,\n        maintainAspectRatio: false,\n        plugins: {\n          title: {\n            display: true,\n            text: 'Estado de la Puerta'\n          }\n        }\n      }\n    });\n\n    // Configuración del gráfico de alertas\n    const alertChart = new Chart(document.getElementById('alertChart'), {\n      type: 'bar',\n      data: {\n        labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],\n        datasets: [{\n          label: 'Alertas',\n          data: alertData,\n          backgroundColor: 'red'\n        }]\n      },\n      options: {\n        responsive: true,\n        maintainAspectRatio: false,\n        plugins: {\n          title: {\n            display: true,\n            text: 'Alertas'\n          }\n        }\n      }\n    });\n  </script>\n</body>\n</html>"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        -48
+      ],
+      "id": "c14f7d80-2d01-4be8-9f0f-11f587cf9f73",
+      "name": "HTML"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "SwitchXOrigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambiente": {
+      "main": [
+        []
+      ]
+    },
+    "Puerta": {
+      "main": [
+        []
+      ]
+    },
+    "PirExcel": {
+      "main": [
+        [
+          {
+            "node": "Excel Movimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PIRTelegram": {
+      "main": [
+        [
+          {
+            "node": "Movimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Excel Movimiento": {
+      "main": [
+        []
+      ]
+    },
+    "Movimiento": {
+      "main": [
+        []
+      ]
+    },
+    "SensorDHT": {
+      "main": [
+        [
+          {
+            "node": "Ambiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SensorDHTExcel": {
+      "main": [
+        [
+          {
+            "node": "AmbienteExcel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PuertaExcel1": {
+      "main": [
+        []
+      ]
+    },
+    "PuertaExcelCode": {
+      "main": [
+        [
+          {
+            "node": "PuertaExcel1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PuertaTelegram": {
+      "main": [
+        [
+          {
+            "node": "Puerta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PanicoExcelSend": {
+      "main": [
+        [
+          {
+            "node": "PanicoExcel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PanicoExcelGmail": {
+      "main": [
+        [
+          {
+            "node": "SendEmailPanic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PanicoCodeTelegram": {
+      "main": [
+        [
+          {
+            "node": "PanicoSendTelegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PanicoSendTelegram": {
+      "main": [
+        []
+      ]
+    },
+    "SwitchXTipo": {
+      "main": [
+        [
+          {
+            "node": "SensorDHT",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "SensorDHTExcel",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PuertaTelegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "PuertaExcelCode",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PanicoCodeTelegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "PanicoExcelSend",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "PanicoExcelGmail",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SwitchXOrigen": {
+      "main": [
+        [
+          {
+            "node": "PIRTelegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "PirExcel",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SwitchXTipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "e05e191b-a7fc-4193-86b7-e7b2a2a039cd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1f4bb9f183cee9ba9d47193cdcbdf4b8cabcd105a332c69dae4071eb6907a715"
+  },
+  "id": "OKn3BTgpjdripc0e",
+  "tags": []
+}
